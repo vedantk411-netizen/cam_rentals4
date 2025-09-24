@@ -1,0 +1,224 @@
+import React, { useEffect, useState } from "react";
+import { Bar } from "react-chartjs-2";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+} from "chart.js";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+
+export default function HomePage() {
+  const navigate = useNavigate();
+
+  // States for dynamic data
+  const [users, setUsers] = useState([]);
+  const [cameras, setCameras] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+
+  useEffect(() => {
+    // Fetch Users
+    axios.get("http://localhost:5000/api/users")
+      .then(res => setUsers(res.data))
+      .catch(err => console.error("Users fetch error:", err));
+
+    // Fetch Cameras
+    axios.get("http://localhost:5000/api/cameras")
+      .then(res => setCameras(res.data))
+      .catch(err => console.error("Cameras fetch error:", err));
+
+    // Fetch Bookings (if API exists)
+    axios.get("http://localhost:5000/api/bookings")
+      .then(res => setBookings(res.data))
+      .catch(err => console.error("Bookings fetch error:", err));
+
+    // Example notifications (replace with real API if available)
+    setNotifications([
+      "📢 5 cameras due for return today",
+      "✅ Payment of ₹5,000 received from Neha",
+      "📷 New camera added: Sony ZV-E1",
+    ]);
+  }, []);
+
+  // Example Revenue Data (replace with backend aggregation later)
+  const revenueData = {
+    labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
+    datasets: [
+      {
+        label: "Revenue (₹)",
+        data: [20000, 30000, 25000, 40000, 45000, 50000, 75000],
+        backgroundColor: "#0d6efd",
+      },
+    ],
+  };
+
+  return (
+    <div className="container-fluid">
+      <div className="row min-vh-100">
+        {/* Sidebar */}
+        <aside className="col-md-2 bg-dark text-white p-3">
+          <h2 className="mb-4">CameraRent</h2>
+          <ul className="nav flex-column">
+            {[
+              { label: "Dashboard", path: "/dashboard" },
+              { label: "Manage Cameras", path: "/manage" },
+              { label: "Add Cameras", path: "/add" },
+              { label: "Bookings", path: "/bookings" },
+              { label: "Customers", path: "/customers" },
+              { label: "Reports", path: "/reports" },
+            ].map((item, index) => (
+              <li className="nav-item mb-2" key={index}>
+                <a
+                  className="nav-link text-white"
+                  href="#"
+                  onClick={() => navigate(item.path)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+
+        {/* Main Content */}
+        <main className="col-md-10 p-4">
+          {/* Stats */}
+          <div className="row mb-4">
+            {[
+              { title: "Total Cameras", value: cameras.length },
+              { title: "Active Rentals", value: bookings.filter(b => b.status === "active").length },
+              { title: "Pending Returns", value: bookings.filter(b => b.status === "pending").length, color: "text-warning" },
+              { title: "Total Customers", value: users.length },
+             
+            ].map((card, i) => (
+              <div className="col-md-3 mb-4" key={i}>
+                <div className="card text-center">
+                  <div className="card-body">
+                    <h6 className="card-subtitle mb-2 text-muted">{card.title}</h6>
+                    <h4 className={`card-title ${card.color || ""}`}>{card.value}</h4>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Quick Actions */}
+          <div className="row mb-4">
+            {[
+              {
+                title: "➕ Add New Camera",
+                desc: "Quickly add new inventory",
+                class: "primary",
+                path: "/Add",
+              },
+              {
+                title: "📄 View All Bookings",
+                desc: "Manage current & past bookings",
+                class: "success",
+                path: "/bookings",
+              },
+              {
+                title: "👥 Manage Customers",
+                desc: "View and manage customer details",
+                class: "warning",
+                path: '/customers'
+              },
+            ].map((card, i) => (
+              <div className="col-md-4 mb-3" key={i}>
+                <div
+                  className={`card bg-${card.class} text-white`}
+                  style={{ cursor: "pointer" }}
+                  onClick={() => navigate(card.path)}
+                >
+                  <div className="card-body">
+                    <h5 className="card-title">{card.title}</h5>
+                    <p className="card-text">{card.desc}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Revenue Chart & Notifications */}
+          <div className="row mb-4">
+            <div className="col-md-6 mb-3">
+              <div className="card">
+                <div className="card-body">
+                  <h5 className="card-title">Monthly Revenue</h5>
+                  <Bar data={revenueData} />
+                </div>
+              </div>
+            </div>
+
+            <div className="col-md-6 mb-3">
+              <div className="card">
+                <div className="card-body">
+                  <h5 className="card-title">Notifications</h5>
+                  <ul className="list-group">
+                    {notifications.map((note, i) => (
+                      <li className="list-group-item" key={i}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Customers & Top Cameras */}
+          <div className="row">
+            {/* Customers */}
+            <div className="col-md-6 mb-3">
+              <div className="card">
+                <div className="card-body">
+                  <h5 className="card-title">Latest Customers</h5>
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {users.slice(-5).map((u, i) => (
+                        <tr key={i}>
+                          <td>{u.name}</td>
+                          <td>{u.email}</td>
+                          <td>{new Date(u.createdAt).toLocaleDateString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            {/* Top Cameras */}
+            <div className="col-md-6 mb-3">
+              <div className="card">
+                <div className="card-body">
+                  <h5 className="card-title">Top Rented Cameras</h5>
+                  <ul className="list-group">
+                    {cameras.slice(0, 3).map((cam, i) => (
+                      <li className="list-group-item d-flex justify-content-between" key={i}>
+                        <span>{cam.model}</span>
+                        <span className="fw-bold">{cam.rentals || 0} Rentals</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
