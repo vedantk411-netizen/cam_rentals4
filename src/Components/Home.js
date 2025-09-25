@@ -339,13 +339,13 @@ const Home = () => {
                   alt="Lens Rentals"
                 />
                 <div className="card-body">
-                  <h5 className="card-title">Lens Rentals</h5>
+                  <h5 className="card-title">Find Photographer</h5>
                   <p className="card-text">
                     From wide-angle to telephoto lenses, we have the perfect
-                    lens for every project. Rent premium lenses for sharp,
+                    photographers for every project. Rent premium photographers for sharp,
                     high-quality results.
                   </p>
-                  <a href="#" className="btn btn-outline-primary">
+                  <a href="/user-photographers" className="btn btn-outline-primary">
                     View Options
                   </a>
                 </div>
@@ -361,7 +361,7 @@ const Home = () => {
                 <div className="card-body">
                   <h5 className="card-title">Others </h5>
                   <p className="card-text">
-                   Loding...
+                   Loading soon...
                   </p>
                   <a href="#" className="btn btn-outline-primary">
                     View Options

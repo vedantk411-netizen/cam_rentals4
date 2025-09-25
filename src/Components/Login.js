@@ -120,7 +120,7 @@ const Login = () => {
       } else if (res.data.role === "photographer") {
         navigate("/photographer-dashboard");
       } else {
-        navigate("/user-dashboard");
+        navigate("/");
       }
     } catch (err) {
       setError(err.response?.data?.error || "Login failed");
